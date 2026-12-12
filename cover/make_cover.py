@@ -3,8 +3,8 @@
 # ../sticker/logo.svg and a screen of the game (screen.txt, a frame of the attract demo)
 #
 # output: cover.pdf, a PDF/X-3 with CMYK colors and the output intent FOGRA39, on A4 landscape
-# (A3 if the insert doesn't fit) with crop marks and fold marks for the spine; the TrimBox is the
-# insert. Print it at 100 % ("actual size"), not fitted to the page.
+# (A3 if the insert doesn't fit) with crop marks; the TrimBox is the
+# insert. Print it at 100 % ("actual size"), not fitted to the page (Okular fits by default).
 #
 # usage: python3 make_cover.py
 # needs: shapely, reportlab, Ghostscript, Roboto (Debian: fonts-roboto-unhinted), the FOGRA39 profile
@@ -29,7 +29,7 @@ from shapely.ops import unary_union
 
 # size of the insert in mm, measured inside the clear sleeve of the case
 HEIGHT = 197.0
-PANEL = 114.2          # width of the front and of the back
+PANEL = 113.2          # width of the front and of the back
 SPINE = 28.6
 BLEED = 2.0            # the background extends this far beyond the cut lines
 WIDTH = 2 * PANEL + SPINE
@@ -512,7 +512,7 @@ def back(c):
     print('back: gaps between the cards %.1f mm' % gap)
 
 # ---------------------------------------------------------------------------------------------
-# page with crop marks and fold marks
+# page with crop marks
 
 def marks(c):
     c.setStrokeColor(cmyk(BLACK))
@@ -525,12 +525,6 @@ def marks(c):
     for y in (0, HEIGHT):
         for x, d in ((0, -1), (WIDTH, 1)):
             c.line(x + d * gap, y, x + d * (gap + 5), y)
-    # folds of the spine, dashed
-    c.setDash(0.8, 0.6)
-    for x in (PANEL, PANEL + SPINE):
-        for y, d in ((0, -1), (HEIGHT, 1)):
-            c.line(x, y + d * gap, x, y + d * (gap + 5))
-    c.setDash()
 
 if WIDTH + 2 * (BLEED + 8) <= 297 and HEIGHT + 2 * (BLEED + 2) <= 210:
     PAGE = (297.0, 210.0)

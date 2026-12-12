@@ -11,6 +11,11 @@ Arkos Tracker 2 Vectrex player (`Vide/source/arkosPlayer.s`).
 `music/bloxorz_title.psg` is its sound chip register dump, recorded with
 `music/tools/dump-bloxorz.sh` in the Godot emulator.
 
+Special thanks to Malban for a lot of support, and for Vide, the Vectrex IDE
+the game was developed with.
+
+Kickstarter supporters: Helmut Mueller and Roy Eltham.
+
 C library and startup code: Peer Johannsen's Vectrex C library for Vide.
 Emulator: vecx by Valavan Manohararajah, C# port in `godot/Scripts`.
 

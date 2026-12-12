@@ -279,6 +279,7 @@ const struct LogoLetter logo[] = {
 enum GameState_t
 {
     Logo,
+    Credits,
     LevelSelect,
     ClearMenu,
     GameSelect,
@@ -1128,18 +1129,59 @@ static void drawLogo(uint8_t brightness)
     Reset0Ref();
 }
 
-// logo fading in and out, then the demo playback of a random level
-void logoScreen()
+// brightness of the logo and the credits pages: 1 s fading in, 2 s on, 1 s fading out, 0 after 200 frames
+static uint8_t attractBrightness()
 {
-    uint8_t brightness = 100;
     if (frameCounter < 50)
     {
-        brightness = (uint8_t)(2 * frameCounter);
+        return (uint8_t)(2 * frameCounter);
     }
-    else if (frameCounter > 150)
+    if (frameCounter > 150)
     {
-        brightness = (uint8_t)(100 - 2 * (frameCounter - 150));
+        return (uint8_t)(100 - 2 * (frameCounter - 150));
     }
+    return 100;
+}
+
+// The credits pages after the logo, each with a list of headings and a list of names, for Print_List:
+// y, x, text, 0x80, repeated, then 0, which is the 0 at the end of the string. Only the first y can be 0,
+// because Print_List stops at a y of 0. The positions are in hex, as signed bytes, decimal in the comments.
+// x centers the text, x = -(6.45 * characters + 13) at the text width 90, measured in the emulator.
+// Two pages, because all lines on one page take longer than a frame to draw, which flickers.
+static const char creditsHeadings1[] =
+    "\x3c\x9f" "ORIGINAL GAME\x80"   // 60, -97
+    "\x0a\x92" "VECTREX VERSION\x80" // 10, -110
+    "\xd8\xd3" "MUSIC\x80";          // -40, -45
+static const char creditsNames1[] =
+    "\x28\x9f" "DAMIEN CLARKE\x80"   // 40, -97
+    "\xf6\xb2" "FRANK BUSS\x80"      // -10, -78
+    "\xc4\xb2" "LUCHS SOFT\x80";     // -60, -78
+// the Kickstarter supporters with the reward to be named in the game
+static const char creditsHeadings2[] =
+    "\x32\xb2" "SUPPORTERS\x80"      // 50, -78
+    "\xe2\x99" "SPECIAL THANKS\x80"; // -30, -103
+static const char creditsNames2[] =
+    "\x1e\x99" "HELMUT MUELLER\x80"  // 30, -103
+    "\x0a\xb2" "ROY ELTHAM\x80"      // 10, -78
+    "\xce\xcc" "MALBAN\x80";         // -50, -52
+
+struct CreditsPage
+{
+    const char *headings;
+    const char *names;
+};
+static const struct CreditsPage creditsPages[] = {
+    {creditsHeadings1, creditsNames1},
+    {creditsHeadings2, creditsNames2}};
+#define CREDITS_PAGE_COUNT 2
+
+// the page shown, the first page is started by the logo screen
+static const struct CreditsPage *creditsPage;
+
+// logo fading in and out, then the credits
+void logoScreen()
+{
+    uint8_t brightness = attractBrightness();
     if (brightness)
     {
         drawLogo(brightness);
@@ -1148,7 +1190,33 @@ void logoScreen()
     }
     if (frameCounter >= 200)
     {
-        startDemo();
+        frameCounter = 0;
+        creditsPage = creditsPages;
+        gameState = Credits;
+    }
+}
+
+// credits pages fading in and out like the logo, then the demo playback of a random level
+static void creditsScreen()
+{
+    uint8_t brightness = attractBrightness();
+    if (brightness)
+    {
+        Vec_Text_Width = 90;
+        // the headings with half the brightness, like in the menus
+        Intensity_a(brightness / 2);
+        Print_List((void *)creditsPage->headings);
+        Intensity_a(brightness);
+        Print_List((void *)creditsPage->names);
+    }
+    if (frameCounter >= 200)
+    {
+        frameCounter = 0;
+        creditsPage++;
+        if (creditsPage == &creditsPages[CREDITS_PAGE_COUNT])
+        {
+            startDemo();
+        }
     }
 }
 
@@ -1712,46 +1780,6 @@ void clearMenu()
     }
 }
 
-const int8_t led8[] = {
-    (int8_t)255, 0, 5,
-    (int8_t)255, -5, 0,
-    (int8_t)255, 0, -5,
-    (int8_t)255, 5, 0,
-    (int8_t)255, 5, 0,
-    (int8_t)255, 0, 5,
-    (int8_t)255, -5, 0,
-    1};
-
-void showInfo2()
-{
-    zergnd();
-    intens(0x50);
-
-    zergnd();
-    positd(-50, 100);
-    pack1x((void *)led8);
-
-    zergnd();
-    positd(-40, 110);
-    pack1x((void *)led8);
-
-    zergnd();
-    positd(-30, 120);
-    pack1x((void *)led8);
-
-    zergnd();
-    positd(0, 120);
-    pack1x((void *)led8);
-
-    zergnd();
-    positd(10, 120);
-    pack1x((void *)led8);
-
-    zergnd();
-    positd(20, 120);
-    pack1x((void *)led8);
-}
-
 void showInfo()
 {
     // no move count and highscore in the demo
@@ -1875,6 +1903,9 @@ int main()
         {
         case Logo:
             logoScreen();
+            break;
+        case Credits:
+            creditsScreen();
             break;
         case LevelSelect:
             levelSelect();
