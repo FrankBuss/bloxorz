@@ -1,5 +1,3 @@
-Vide/bloxorz.bin
-
 Vide/bin/*
 !Vide/bin/emptyfile
 
@@ -31,6 +29,7 @@ programmer/bom/
 # Rust firmware build output
 programmer/firmware/target/
 
-# cartridge PIC firmware build output
-mplabx/cartridge.X/build/
+# cartridge PIC firmware build output, except the firmware itself
+mplabx/cartridge.X/build/*
+!mplabx/cartridge.X/build/cartridge.hex
 mplabx/cartridge.X/mcc_generated_files/
