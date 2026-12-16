@@ -33,3 +33,6 @@ programmer/firmware/target/
 mplabx/cartridge.X/build/*
 !mplabx/cartridge.X/build/cartridge.hex
 mplabx/cartridge.X/mcc_generated_files/
+
+# native test build of the game
+Vide/test/build/

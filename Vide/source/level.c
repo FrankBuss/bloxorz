@@ -4,7 +4,12 @@
 // keeps the music playing during the level setup, which can take longer than a frame, in bloxorz.c
 extern void musicTick(uint8_t restartTimer);
 
-#define MAX_LINES 110
+// The line list is the last variable in RAM, and the stack grows down from 0xcbea towards its end. The stack needs
+// up to 130 bytes, when initLevel runs from the level select or a switch, and checkHalfling is the deepest call.
+// The largest level, level 30, has up to 100 lines, plus the entry of the end marker. Before, with 110 lines and the
+// 32 byte MIDI block in front of it, the stack overwrote the last lines of level 30 while they were built, at its
+// first start from the level select: stray lines on a real Vectrex, gone after a restart.
+#define MAX_LINES 101
 uint8_t swatchesOn[19];
 /*
 int8_t lineX0[MAX_LINES];
@@ -24,6 +29,9 @@ int8_t lineY1[MAX_LINES];
 // next draw of the list will not be reached via
 // zeroing and move
 // but with a delta move from the last draw end (and the scale) the draw was done with
+//
+// The MIDI player uses the start of this array as its buffers, midiBlock and midiText in bloxorz.c: it runs in its
+// own loop without a level, and every level start builds the list again.
 int8_t lineYX_yx_s_dy_dx[((int16_t)MAX_LINES) * 5];
 
 uint8_t lineCount = 0;

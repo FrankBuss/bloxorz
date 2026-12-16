@@ -11,11 +11,11 @@
 #
 # usage: ./flash.sh [hexfile]
 set -o pipefail
+# a hex file given relative to the caller's directory, before the cd
+[ -n "$1" ] && HEX="$(realpath "$1")"
 cd "$(dirname "$0")"
 IPE="${IPE:-/opt/microchip/mplabx/v6.20/mplab_platform/mplab_ipe}"
-if [ -n "$1" ]; then
-    HEX="$(realpath "$1")"
-else
+if [ -z "$1" ]; then
     [ -f build/cartridge.hex ] || ./build.sh
     HEX="$PWD/build/cartridge.hex"
 fi

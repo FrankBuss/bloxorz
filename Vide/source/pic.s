@@ -5,8 +5,8 @@ DCNTRL = 0hd002	; DDRB      - Data Direction Register B
 data: .blkb   1
 counter: .blkb   1
 bit_counter: .blkb   1
-	.globl  _midiBlock
-_midiBlock: .blkb 32
+; the MIDI block is the start of the line list of the levels, see midiBlock in bloxorz.c
+	.globl  _lineYX_yx_s_dy_dx
 
 	.area .text
 
@@ -159,7 +159,7 @@ timeout:
 	rts
 
 
-; reads the fast reply of CMD_UART_READ_BLOCK into _midiBlock: a count byte, then that many bytes,
+; reads the fast reply of CMD_UART_READ_BLOCK into the MIDI block, 32 bytes at _lineYX_yx_s_dy_dx: a count byte, then that many bytes,
 ; each a low start bit, 8 data bits LSB first and a high stop bit, 24 us (36 cycles) per bit, back to back.
 ; The start bit is polled every 7 to 15 cycles, bit 0 is sampled 46 cycles after the poll that saw it,
 ; 31-41 us after the edge, and the next start bit is polled from 38 cycles after the last sample on,
@@ -172,7 +172,7 @@ _picReadBlock:
 	tfr a, dp
 	lda #0x9f
 	sta *DCNTRL	; PB6 input, the PIC drives the line from here on
-	ldy #_midiBlock
+	ldy #_lineYX_yx_s_dy_dx
 	ldb #0x40
 ; the count byte: wait up to 25 ms for its start bit
 	ldx #1700
@@ -188,7 +188,7 @@ count_start:
 	bsr fast_byte	; 14 cycles after the last sample
 	cmpb #32	; 2
 	bls count_ok	; 3
-	ldb #32		; never more than _midiBlock holds
+	ldb #32		; never more than the MIDI block holds
 count_ok:
 	stb counter	; 5, bytes left
 	beq block_done	; 3
@@ -212,7 +212,7 @@ data_start:
 	bne next_byte	; 3
 block_done:
 	tfr y,d
-	subd #_midiBlock
+	subd #_lineYX_yx_s_dy_dx
 	puls a,dp,x,y,u
 	rts
 
